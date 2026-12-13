@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "ParkSmart AI — Smart Parking Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@parksmart.local\",\n  \"password\": \"Admin@ParkSmart2026\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Locations — List",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/locations", "host": ["{{baseUrl}}"], "path": ["locations"] }
+      }
+    },
+    {
+      "name": "Admin — Dashboard Analytics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{baseUrl}}/analytics/admin-dashboard", "host": ["{{baseUrl}}"], "path": ["analytics", "admin-dashboard"] }
+      }
+    },
+    {
+      "name": "User — Create Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"locationId\": \"<LOCATION_ID>\",\n  \"slotId\": \"<SLOT_ID>\",\n  \"registrationNumber\": \"GJ01AB1001\",\n  \"vehicleType\": \"FOUR_WHEELER\",\n  \"startTime\": \"2026-12-14T10:00:00Z\",\n  \"endTime\": \"2026-12-14T13:00:00Z\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/bookings", "host": ["{{baseUrl}}"], "path": ["bookings"] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+ai-service/.venv/
+ai-service/__pycache__/
+**/__pycache__/
+*.pyc
+
+# Environment files
+.env
+client/.env
+server/.env
+ai-service/.env
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+build/
+
+# Logs & uploads
+logs/
+*.log
+uploads/*
+!uploads/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+.mongodb-data/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

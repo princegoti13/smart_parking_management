@@ -1,0 +1,61 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ParkSmart AI — Smart Parking Management API",
+    "version": "1.0.0",
+    "description": "REST API for Admin, Security Guard, and User modules with MongoDB persistence, Razorpay Test Mode, QR passes, and AI Vision/Chatbot endpoints."
+  },
+  "servers": [
+    { "url": "http://localhost:5000/api", "description": "Local Development Server" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/health": { "get": { "summary": "API & MongoDB health check", "responses": { "200": { "description": "Healthy" } } } },
+    "/auth/register": { "post": { "summary": "Public user registration (USER role only)", "responses": { "201": { "description": "Registered" } } } },
+    "/auth/login": { "post": { "summary": "Login with JWT + HTTP-only refresh cookie", "responses": { "200": { "description": "Authenticated" } } } },
+    "/auth/refresh": { "post": { "summary": "Rotate refresh token", "responses": { "200": { "description": "Token rotated" } } } },
+    "/auth/logout": { "post": { "summary": "Logout & revoke refresh token", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Logged out" } } } },
+    "/locations": { "get": { "summary": "List parking locations with live slot counts", "responses": { "200": { "description": "Locations list" } } }, "post": { "summary": "Create location (Admin)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Created" } } } },
+    "/floors": { "get": { "summary": "List floors", "responses": { "200": { "description": "Floors list" } } } },
+    "/zones": { "get": { "summary": "List zones", "responses": { "200": { "description": "Zones list" } } } },
+    "/slots": { "get": { "summary": "List slots (Guard location-scoped)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Slots list" } } } },
+    "/slots/bulk": { "post": { "summary": "Bulk create slots (Admin)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Bulk created" } } } },
+    "/vehicles": { "get": { "summary": "List registered vehicles", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Vehicles list" } } }, "post": { "summary": "Register vehicle with plate normalization", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Created" } } } },
+    "/bookings": { "get": { "summary": "List bookings", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Bookings list" } } }, "post": { "summary": "Create atomic booking", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Confirmed" } } } },
+    "/bookings/estimate": { "post": { "summary": "Server-side parking fee estimate", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Estimate" } } } },
+    "/entry/check-in": { "post": { "summary": "Vehicle gate check-in (Guard/Admin)", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Checked in" } } } },
+    "/exit/preview": { "get": { "summary": "Preview exit duration and charges", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Fee preview" } } } },
+    "/exit/check-out": { "post": { "summary": "Complete exit & release slot", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Checked out" } } } },
+    "/visitors": { "get": { "summary": "List visitor/guest passes", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Visitors list" } } }, "post": { "summary": "Register visitor/guest pass", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Pass issued" } } } },
+    "/parking-passes/verify": { "post": { "summary": "Verify QR parking pass token", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Verification status" } } } },
+    "/payments/orders": { "post": { "summary": "Create Razorpay Test Mode order", "security": [{ "bearerAuth": [] }], "responses": { "201": { "description": "Order created" } } } },
+    "/payments/verify": { "post": { "summary": "Verify Razorpay HMAC signature", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Payment verified" } } } },
+    "/payments/webhook": { "post": { "summary": "Idempotent Razorpay webhook", "responses": { "200": { "description": "Processed" } } } },
+    "/invoices/{id}/pdf": { "get": { "summary": "Download PDF invoice receipt", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "PDF binary" } } } },
+    "/pricing": { "get": { "summary": "List active pricing rules", "responses": { "200": { "description": "Rules list" } } } },
+    "/subscriptions": { "get": { "summary": "List parking subscriptions", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Subscriptions" } } } },
+    "/coupons": { "get": { "summary": "List discount coupons", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Coupons" } } } },
+    "/complaints": { "get": { "summary": "List complaints", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Complaints" } } } },
+    "/incidents": { "get": { "summary": "List security incidents", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Incidents" } } } },
+    "/notifications": { "get": { "summary": "List user notifications", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Notifications" } } } },
+    "/messages": { "get": { "summary": "Admin-Guard direct messages", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Messages" } } } },
+    "/analytics/admin-dashboard": { "get": { "summary": "Admin KPIs & charts", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Dashboard data" } } } },
+    "/analytics/guard-dashboard": { "get": { "summary": "Guard gate dashboard", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Guard data" } } } },
+    "/analytics/user-dashboard": { "get": { "summary": "User dashboard", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "User data" } } } },
+    "/reports/export": { "get": { "summary": "Export CSV/Excel/PDF reports", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Exported file" } } } },
+    "/ai/anpr/recognize": { "post": { "summary": "AI number plate recognition", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Plate recognition" } } } },
+    "/ai/recommend-slots": { "post": { "summary": "AI slot recommendation", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Recommendations" } } } },
+    "/ai/demand-prediction": { "get": { "summary": "AI occupancy demand forecast", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Forecast" } } } },
+    "/ai/chatbot": { "post": { "summary": "Multilingual AI chatbot (EN/HI/GU)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Answer" } } } },
+    "/settings": { "get": { "summary": "Global system settings", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Settings" } } } },
+    "/audit-logs": { "get": { "summary": "Audit logs (Admin)", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Audit logs" } } } }
+  }
+}

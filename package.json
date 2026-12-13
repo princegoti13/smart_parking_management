@@ -1,0 +1,21 @@
+{
+  "name": "smart-parking-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered Smart Parking Management System (MERN Stack + FastAPI)",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "seed": "npm --prefix server run seed",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"cyan,green\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
+    "test": "npm --prefix server run test && npm --prefix client run test",
+    "test:e2e": "npx playwright test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
