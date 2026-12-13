@@ -76,8 +76,8 @@ router.get(
         .populate("floorId", "name floorNumber")
         .populate("zoneId", "name code nearestGate")
         .populate("assignedResidentId", "fullName flatNumber")
-        .populate("currentSessionId", "ticketNumber registrationNumber entryTime expectedExitTime")
-        .populate("currentBookingId", "bookingCode registrationNumber startTime endTime")
+        .populate("currentSessionId", "ticketNumber registrationNumber vehicleType entryTime expectedExitTime")
+        .populate("currentBookingId", "bookingCode registrationNumber vehicleType startTime endTime")
         .sort({ slotNumber: 1 });
 
       return sendSuccess(res, { slots });

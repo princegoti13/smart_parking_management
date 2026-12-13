@@ -14,6 +14,7 @@ import {
   Skeleton,
   Textarea
 } from "@/components/ui/primitives";
+import { VehicleThumb } from "@/components/VehicleThumb";
 import { formatDateTime, formatDuration, formatINR } from "@/utils/format";
 import { ParkingLocation, Vehicle } from "@/types";
 
@@ -70,14 +71,17 @@ export function UserGuestParkingPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {(visitors || []).map((v) => (
             <Card key={v._id} className="p-4 flex justify-between items-center gap-4">
-              <div className="text-sm space-y-1">
-                <p className="font-bold">{v.visitorName} • <span className="font-mono">{v.registrationNumber}</span></p>
-                <p className="text-xs text-slate-500">{v.locationId?.name} • Expires {formatDateTime(v.expectedExitTime)}</p>
-                <div className="flex gap-2 items-center">
-                  <Badge variant={v.approvalStatus === "CANCELLED" ? "danger" : "success"}>{v.approvalStatus}</Badge>
-                  {v.approvalStatus !== "CANCELLED" && (
-                    <Button size="sm" variant="outline" onClick={() => cancelMut.mutate(v._id)}>Cancel Pass</Button>
-                  )}
+              <div className="flex items-center gap-3">
+                <VehicleThumb vehicleType={v.vehicleType} size="sm" />
+                <div className="text-sm space-y-1">
+                  <p className="font-bold">{v.visitorName} • <span className="font-mono">{v.registrationNumber}</span></p>
+                  <p className="text-xs text-slate-500">{v.locationId?.name} • Expires {formatDateTime(v.expectedExitTime)}</p>
+                  <div className="flex gap-2 items-center">
+                    <Badge variant={v.approvalStatus === "CANCELLED" ? "danger" : "success"}>{v.approvalStatus}</Badge>
+                    {v.approvalStatus !== "CANCELLED" && (
+                      <Button size="sm" variant="outline" onClick={() => cancelMut.mutate(v._id)}>Cancel Pass</Button>
+                    )}
+                  </div>
                 </div>
               </div>
               {v.passId?.qrDataUrl && <img src={v.passId.qrDataUrl} alt="Guest QR" className="w-20 h-20 rounded-lg border" />}
@@ -110,7 +114,12 @@ export function UserHistoryPage() {
               {sessions.map((s) => (
                 <tr key={s._id}>
                   <td className="p-3.5 font-mono">{s.ticketNumber}</td>
-                  <td className="p-3.5 font-mono">{s.registrationNumber}</td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2">
+                      <VehicleThumb vehicleType={s.vehicleType} size="xs" />
+                      <span className="font-mono">{s.registrationNumber}</span>
+                    </div>
+                  </td>
                   <td className="p-3.5 text-xs">{s.locationId?.name} • {s.slotId?.slotNumber}</td>
                   <td className="p-3.5 text-xs">{formatDuration(s.durationMinutes)}</td>
                   <td className="p-3.5 font-semibold">{formatINR(s.totalAmountPaise)}</td>
@@ -236,11 +245,14 @@ export function UserSubscriptionsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {(subs || []).map((s) => (
           <Card key={s._id} className="p-5 flex justify-between items-center">
-            <div className="text-sm space-y-1">
-              <p className="font-bold font-mono">{s.subscriptionCode} • {s.planType}</p>
-              <p className="text-xs text-slate-500">{s.locationId?.name} • {s.registrationNumber}</p>
-              <p className="text-xs">Valid till: {formatDateTime(s.endDate)}</p>
-              <Badge variant={s.status === "ACTIVE" ? "success" : "warning"}>{s.status}</Badge>
+            <div className="flex items-center gap-3">
+              <VehicleThumb vehicleType={s.vehicleType} size="sm" />
+              <div className="text-sm space-y-1">
+                <p className="font-bold font-mono">{s.subscriptionCode} • {s.planType}</p>
+                <p className="text-xs text-slate-500">{s.locationId?.name} • {s.registrationNumber}</p>
+                <p className="text-xs">Valid till: {formatDateTime(s.endDate)}</p>
+                <Badge variant={s.status === "ACTIVE" ? "success" : "warning"}>{s.status}</Badge>
+              </div>
             </div>
             <Button size="sm" variant="outline" onClick={() => renewMut.mutate(s._id)}>Renew</Button>
           </Card>

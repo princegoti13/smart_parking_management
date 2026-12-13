@@ -19,6 +19,7 @@ import { GuardShift } from "../models/GuardShift.js";
 import { SystemSetting } from "../models/SystemSetting.js";
 import { generateParkingPass } from "../services/qrPassService.js";
 import { createInvoiceForPayment } from "../services/invoiceService.js";
+import { getDefaultVehiclePhotoUrl } from "../utils/vehicleMedia.js";
 
 export async function runSeed() {
   await connectDatabase();
@@ -455,6 +456,7 @@ export async function runSeed() {
           brand: brands[i % brands.length],
           vehicleModel: models[i % models.length],
           color: colors[i % colors.length],
+          photoUrl: getDefaultVehiclePhotoUrl(vType),
           registrationStatus: i === 29 ? "BLOCKED" : "AUTHORIZED",
           blockReason: i === 29 ? "Unpaid overstay fine (Demo)" : undefined,
           isDefault: i <= 20,

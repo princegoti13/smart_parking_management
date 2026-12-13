@@ -27,6 +27,7 @@ import {
   Select,
   Skeleton
 } from "@/components/ui/primitives";
+import { VehicleThumb } from "@/components/VehicleThumb";
 import { formatDateTime, formatDuration, formatINR } from "@/utils/format";
 import { ParkingLocation, ParkingSlot, Vehicle } from "@/types";
 
@@ -70,12 +71,15 @@ export function UserDashboardPage() {
 
       {activeSession && (
         <Card className="p-5 border-2 border-emerald-500/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <Badge variant="success">Active Parking Session</Badge>
-            <h3 className="font-bold text-lg mt-1 font-mono">{activeSession.registrationNumber}</h3>
-            <p className="text-xs text-slate-500">
-              {activeSession.locationId?.name} • Slot <b>{activeSession.slotId?.slotNumber}</b> • Entered {formatDateTime(activeSession.entryTime)}
-            </p>
+          <div className="flex items-center gap-3.5">
+            <VehicleThumb vehicleType={activeSession.vehicleType} size="md" />
+            <div>
+              <Badge variant="success">Active Parking Session</Badge>
+              <h3 className="font-bold text-lg mt-1 font-mono">{activeSession.registrationNumber}</h3>
+              <p className="text-xs text-slate-500">
+                {activeSession.locationId?.name} • Slot <b>{activeSession.slotId?.slotNumber}</b> • Entered {formatDateTime(activeSession.entryTime)}
+              </p>
+            </div>
           </div>
           <Link to="/user/active-parking">
             <Button variant="emerald" size="sm">View Live Timer & QR</Button>
@@ -329,12 +333,21 @@ export function UserBookParkingPage() {
             </div>
             <div>
               <Label>2. Select Your Vehicle</Label>
-              <Select value={vehicleId} onChange={(e) => { setVehicleId(e.target.value); setSlotId(""); }}>
-                <option value="">Choose vehicle...</option>
-                {(vehicles || []).map((v) => (
-                  <option key={v._id} value={v._id}>{v.registrationNumber} — {v.brand} {v.vehicleModel} ({v.vehicleType})</option>
-                ))}
-              </Select>
+              <div className="flex items-center gap-2.5">
+                {selectedVehicle && (
+                  <VehicleThumb
+                    vehicleType={selectedVehicle.vehicleType}
+                    photoUrl={selectedVehicle.photoUrl}
+                    size="sm"
+                  />
+                )}
+                <Select value={vehicleId} onChange={(e) => { setVehicleId(e.target.value); setSlotId(""); }}>
+                  <option value="">Choose vehicle...</option>
+                  {(vehicles || []).map((v) => (
+                    <option key={v._id} value={v._id}>{v.registrationNumber} — {v.brand} {v.vehicleModel} ({v.vehicleType})</option>
+                  ))}
+                </Select>
+              </div>
             </div>
             <div>
               <Label>3. Arrival Date & Time</Label>
@@ -465,7 +478,18 @@ export function UserVehiclesPage() {
       <Card className="p-5">
         <form onSubmit={(e) => { e.preventDefault(); addMut.mutate(); }} className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
           <div><Label>Plate Number</Label><Input required placeholder="MH12DE1433" value={form.registrationNumber} onChange={(e) => setForm({ ...form, registrationNumber: e.target.value.toUpperCase() })} /></div>
-          <div><Label>Type</Label><Select value={form.vehicleType} onChange={(e) => setForm({ ...form, vehicleType: e.target.value })}><option value="FOUR_WHEELER">Four-Wheeler</option><option value="TWO_WHEELER">Two-Wheeler</option><option value="EV">EV</option><option value="COMMERCIAL">Commercial</option></Select></div>
+          <div>
+            <Label>Type (Auto Photo)</Label>
+            <div className="flex items-center gap-2">
+              <VehicleThumb vehicleType={form.vehicleType} size="sm" />
+              <Select value={form.vehicleType} onChange={(e) => setForm({ ...form, vehicleType: e.target.value })}>
+                <option value="FOUR_WHEELER">Four-Wheeler</option>
+                <option value="TWO_WHEELER">Two-Wheeler</option>
+                <option value="EV">EV</option>
+                <option value="COMMERCIAL">Commercial</option>
+              </Select>
+            </div>
+          </div>
           <div><Label>Brand</Label><Input required placeholder="Tata" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></div>
           <div><Label>Model</Label><Input required placeholder="Nexon EV" value={form.vehicleModel} onChange={(e) => setForm({ ...form, vehicleModel: e.target.value })} /></div>
           <div><Label>Color</Label><Input required placeholder="White" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} /></div>
@@ -479,11 +503,16 @@ export function UserVehiclesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {vehicles.map((v) => (
             <Card key={v._id} className="p-5 space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="font-mono font-bold text-lg">{v.registrationNumber}</span>
-                {v.isDefault && <Badge variant="success">Default</Badge>}
+              <div className="flex items-center gap-3">
+                <VehicleThumb vehicleType={v.vehicleType} photoUrl={v.photoUrl} size="md" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="font-mono font-bold text-lg truncate">{v.registrationNumber}</span>
+                    {v.isDefault && <Badge variant="success">Default</Badge>}
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 truncate">{v.brand} {v.vehicleModel} • {v.color}</p>
+                </div>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-300">{v.brand} {v.vehicleModel} • {v.color}</p>
               <div className="flex items-center gap-2 pt-2">
                 <Badge variant="info">{v.vehicleType}</Badge>
                 <Badge variant={v.registrationStatus === "AUTHORIZED" ? "success" : "danger"}>{v.registrationStatus}</Badge>
@@ -560,23 +589,26 @@ export function UserBookingsPage() {
         <div className="space-y-4">
           {data.map((b) => (
             <Card key={b._id} className="p-5 flex flex-col md:flex-row justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold">{b.bookingCode}</span>
-                  <Badge variant={b.status === "CONFIRMED" ? "success" : b.status === "CANCELLED" ? "danger" : "info"}>{b.status}</Badge>
-                  <Badge variant={b.paymentStatus === "PAID" ? "success" : "warning"}>{b.paymentStatus}</Badge>
-                </div>
-                <p className="text-sm font-medium">{b.locationId?.name} • Slot <b>{b.slotId?.slotNumber}</b> • {b.registrationNumber}</p>
-                <p className="text-xs text-slate-500">{formatDateTime(b.startTime)} → {formatDateTime(b.endTime)} • Total: <b>{formatINR(b.pricingSnapshot?.totalPaise)}</b></p>
-                <div className="flex gap-2 pt-2">
-                  {b.paymentStatus === "UNPAID" && ["PENDING", "CONFIRMED"].includes(b.status) && (
-                    <Button size="sm" variant="emerald" onClick={() => payBooking(b._id)}>
-                      <CreditCard className="h-3.5 w-3.5" /> Pay Now (UPI Test Mode)
-                    </Button>
-                  )}
-                  {["PENDING", "CONFIRMED"].includes(b.status) && (
-                    <Button size="sm" variant="destructive" onClick={() => cancelMut.mutate(b._id)}>Cancel Booking</Button>
-                  )}
+              <div className="flex items-start gap-3.5">
+                <VehicleThumb vehicleType={b.vehicleType} size="md" className="mt-0.5" />
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold">{b.bookingCode}</span>
+                    <Badge variant={b.status === "CONFIRMED" ? "success" : b.status === "CANCELLED" ? "danger" : "info"}>{b.status}</Badge>
+                    <Badge variant={b.paymentStatus === "PAID" ? "success" : "warning"}>{b.paymentStatus}</Badge>
+                  </div>
+                  <p className="text-sm font-medium">{b.locationId?.name} • Slot <b>{b.slotId?.slotNumber}</b> • {b.registrationNumber}</p>
+                  <p className="text-xs text-slate-500">{formatDateTime(b.startTime)} → {formatDateTime(b.endTime)} • Total: <b>{formatINR(b.pricingSnapshot?.totalPaise)}</b></p>
+                  <div className="flex gap-2 pt-2">
+                    {b.paymentStatus === "UNPAID" && ["PENDING", "CONFIRMED"].includes(b.status) && (
+                      <Button size="sm" variant="emerald" onClick={() => payBooking(b._id)}>
+                        <CreditCard className="h-3.5 w-3.5" /> Pay Now (UPI Test Mode)
+                      </Button>
+                    )}
+                    {["PENDING", "CONFIRMED"].includes(b.status) && (
+                      <Button size="sm" variant="destructive" onClick={() => cancelMut.mutate(b._id)}>Cancel Booking</Button>
+                    )}
+                  </div>
                 </div>
               </div>
               {b.qrPassId?.qrDataUrl && (
@@ -619,17 +651,20 @@ export function UserActiveParkingPage() {
           const estPaise = Math.max(1, Math.ceil(elapsedMin / 60)) * (s.pricingSnapshot?.hourlyRatePaise ?? 4000);
           return (
             <Card key={s._id} className="p-6 flex flex-col sm:flex-row justify-between gap-6">
-              <div className="space-y-2">
-                <Badge variant="success">{s.status}</Badge>
-                <h2 className="text-xl font-bold font-mono">{s.registrationNumber}</h2>
-                <p className="text-sm">{s.locationId?.name} • Slot <b>{s.slotId?.slotNumber}</b></p>
-                <p className="text-xs text-slate-500">Ticket: {s.ticketNumber} • Entry: {formatDateTime(s.entryTime)}</p>
-                <p className="text-sm font-semibold text-emerald-600">
-                  Live Duration: {formatDuration(elapsedMin)} • Est. Charge: {formatINR(estPaise)}
-                </p>
-                <Button size="sm" variant="outline" onClick={() => extendMut.mutate(s._id)} loading={extendMut.isPending}>
-                  Extend Duration (+1 Hour)
-                </Button>
+              <div className="flex items-start gap-4">
+                <VehicleThumb vehicleType={s.vehicleType} size="lg" />
+                <div className="space-y-2">
+                  <Badge variant="success">{s.status}</Badge>
+                  <h2 className="text-xl font-bold font-mono">{s.registrationNumber}</h2>
+                  <p className="text-sm">{s.locationId?.name} • Slot <b>{s.slotId?.slotNumber}</b></p>
+                  <p className="text-xs text-slate-500">Ticket: {s.ticketNumber} • Entry: {formatDateTime(s.entryTime)}</p>
+                  <p className="text-sm font-semibold text-emerald-600">
+                    Live Duration: {formatDuration(elapsedMin)} • Est. Charge: {formatINR(estPaise)}
+                  </p>
+                  <Button size="sm" variant="outline" onClick={() => extendMut.mutate(s._id)} loading={extendMut.isPending}>
+                    Extend Duration (+1 Hour)
+                  </Button>
+                </div>
               </div>
               {s.passId?.qrDataUrl && (
                 <div className="text-center">

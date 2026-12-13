@@ -215,7 +215,21 @@ describe("Integration Tests — Auth, RBAC, Bookings, Entry/Exit, Payments, QR, 
       });
     expect(vRes.status).toBe(201);
     expect(vRes.body.data.vehicle.registrationNumber).toBe("GJ01AB1234");
+    expect(vRes.body.data.vehicle.photoUrl).toBe("/vehicles/four-wheeler.jpg");
     user1VehicleId = vRes.body.data.vehicle._id;
+
+    const twRes = await request(app)
+      .post("/api/vehicles")
+      .set("Authorization", `Bearer ${user1Token}`)
+      .send({
+        registrationNumber: "GJ01TW2222",
+        vehicleType: "TWO_WHEELER",
+        brand: "Honda",
+        vehicleModel: "Activa",
+        color: "Silver"
+      });
+    expect(twRes.status).toBe(201);
+    expect(twRes.body.data.vehicle.photoUrl).toBe("/vehicles/two-wheeler.jpg");
 
     const dupVeh = await request(app)
       .post("/api/vehicles")

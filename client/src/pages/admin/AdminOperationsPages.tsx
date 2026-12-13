@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, Plus, Ban, CheckCircle, KeyRound, Eye } from "lucide-react";
 import { api } from "@/services/api";
 import { Badge, Button, Card, EmptyState, ErrorBanner, Input, Label, Select, Skeleton } from "@/components/ui/primitives";
+import { VehicleThumb } from "@/components/VehicleThumb";
 import { formatDateTime, formatINR, formatDuration } from "@/utils/format";
 import { ParkingLocation, Vehicle } from "@/types";
 
@@ -155,7 +156,15 @@ export function AdminBookingsPage() {
               {bookings.map((b: any) => (
                 <tr key={b._id}>
                   <td className="p-3.5 font-mono font-semibold">{b.bookingCode}</td>
-                  <td className="p-3.5">{b.registrationNumber}</td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <VehicleThumb vehicleType={b.vehicleType} size="xs" />
+                      <div>
+                        <span className="font-mono font-semibold block">{b.registrationNumber}</span>
+                        <span className="text-[11px] text-slate-500">{b.vehicleType}</span>
+                      </div>
+                    </div>
+                  </td>
                   <td className="p-3.5">
                     {b.locationId?.name} • <b>{b.slotId?.slotNumber}</b>
                   </td>
@@ -225,7 +234,12 @@ export function AdminVehiclesPage() {
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {data.map((v) => (
                 <tr key={v._id}>
-                  <td className="p-3.5 font-mono font-bold">{v.registrationNumber}</td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <VehicleThumb vehicleType={v.vehicleType} photoUrl={v.photoUrl} size="sm" />
+                      <span className="font-mono font-bold">{v.registrationNumber}</span>
+                    </div>
+                  </td>
                   <td className="p-3.5">{v.vehicleType}</td>
                   <td className="p-3.5">{v.brand} {v.vehicleModel} ({v.color})</td>
                   <td className="p-3.5 text-xs">{v.ownerId?.fullName} • {v.ownerId?.flatNumber || v.ownerId?.email}</td>
@@ -537,7 +551,12 @@ export function AdminVisitorsPage() {
               {visitors.map((v) => (
                 <tr key={v._id}>
                   <td className="p-3.5 font-semibold">{v.visitorName}<br /><span className="text-xs text-slate-500">{v.mobileNumber}</span></td>
-                  <td className="p-3.5 font-mono">{v.registrationNumber}</td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2">
+                      <VehicleThumb vehicleType={v.vehicleType} size="xs" />
+                      <span className="font-mono">{v.registrationNumber}</span>
+                    </div>
+                  </td>
                   <td className="p-3.5 text-xs">{v.visitingFlatOrOffice} ({v.purpose})</td>
                   <td className="p-3.5 text-xs">{v.locationId?.name}</td>
                   <td className="p-3.5"><Badge variant="info">{v.approvalStatus}</Badge></td>
@@ -582,7 +601,12 @@ export function AdminSessionsPage() {
               {(sessions || []).map((s) => (
                 <tr key={s._id}>
                   <td className="p-3.5 font-mono font-semibold">{s.ticketNumber}</td>
-                  <td className="p-3.5 font-mono">{s.registrationNumber}</td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2">
+                      <VehicleThumb vehicleType={s.vehicleType} size="xs" />
+                      <span className="font-mono">{s.registrationNumber}</span>
+                    </div>
+                  </td>
                   <td className="p-3.5 text-xs">{s.locationId?.name} • <b>{s.slotId?.slotNumber}</b></td>
                   <td className="p-3.5 text-xs">{formatDateTime(s.entryTime)}<br />{s.exitTime ? formatDateTime(s.exitTime) : "Inside"}</td>
                   <td className="p-3.5 text-xs">{formatDuration(s.durationMinutes)}</td>

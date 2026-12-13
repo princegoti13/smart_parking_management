@@ -54,6 +54,36 @@ describe("Frontend Component Tests", () => {
     fireEvent.click(screen.getByText("SKY-002"));
     expect(screen.getByText("Slot SKY-002")).toBeInTheDocument();
     expect(screen.getByText(/TKT-100/)).toBeInTheDocument();
+    expect(screen.getAllByAltText("Four-Wheeler")[0]).toHaveAttribute(
+      "src",
+      "/vehicles/four-wheeler.jpg"
+    );
+  });
+
+  it("renders Two-Wheeler and Four-Wheeler thumbnail images automatically by slot/vehicle type", () => {
+    const mixedSlots: ParkingSlot[] = [
+      ...mockSlots,
+      {
+        _id: "s3",
+        locationId: "loc1",
+        floorId: { name: "Ground" },
+        zoneId: { name: "Zone A" },
+        slotNumber: "SKY-TW1",
+        status: "AVAILABLE",
+        category: "TWO_WHEELER",
+        compatibleVehicleTypes: ["TWO_WHEELER"],
+        hasEvCharger: false,
+        isAccessible: false,
+        distanceFromGateMeters: 8,
+        isActive: true
+      }
+    ];
+    render(<SlotMapGrid slots={mixedSlots} />);
+    expect(screen.getByAltText("Two-Wheeler")).toHaveAttribute("src", "/vehicles/two-wheeler.jpg");
+    expect(screen.getAllByAltText("Four-Wheeler")[0]).toHaveAttribute(
+      "src",
+      "/vehicles/four-wheeler.jpg"
+    );
   });
 
   it("renders LoginPage with email, password, and demo quick-fill buttons", () => {

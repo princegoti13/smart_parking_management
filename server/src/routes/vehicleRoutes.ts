@@ -8,6 +8,7 @@ import { validateBody } from "../middleware/validate.js";
 import { imageUpload } from "../middleware/upload.js";
 import { AppError, parsePagination, sendSuccess } from "../utils/response.js";
 import { normalizePlateNumber } from "../utils/plate.js";
+import { getDefaultVehiclePhotoUrl } from "../utils/vehicleMedia.js";
 
 const router = Router();
 
@@ -85,7 +86,8 @@ router.post("/", validateBody(vehicleSchema), async (req: AuthenticatedRequest, 
     const vehicle = await Vehicle.create({
       ...req.body,
       ownerId,
-      registrationNumber: normalizedPlate
+      registrationNumber: normalizedPlate,
+      photoUrl: req.body.photoUrl || getDefaultVehiclePhotoUrl(req.body.vehicleType)
     });
 
     if (req.body.isDefault) {

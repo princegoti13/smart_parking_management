@@ -26,6 +26,7 @@ import {
   Skeleton,
   Textarea
 } from "@/components/ui/primitives";
+import { VehicleThumb } from "@/components/VehicleThumb";
 import { formatDateTime, formatINR, normalizePlate } from "@/utils/format";
 
 export function GuardDashboardPage() {
@@ -81,9 +82,12 @@ export function GuardDashboardPage() {
             <div className="space-y-2 max-h-72 overflow-y-auto">
               {activeSessions.map((s: any) => (
                 <div key={s._id} className="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-                  <div>
-                    <span className="font-mono font-bold">{s.registrationNumber}</span>
-                    <span className="block text-slate-500">Ticket: {s.ticketNumber} • Slot {s.slotId?.slotNumber}</span>
+                  <div className="flex items-center gap-2.5">
+                    <VehicleThumb vehicleType={s.vehicleType} size="xs" />
+                    <div>
+                      <span className="font-mono font-bold">{s.registrationNumber}</span>
+                      <span className="block text-slate-500">Ticket: {s.ticketNumber} • Slot {s.slotId?.slotNumber}</span>
+                    </div>
                   </div>
                   <span className="text-slate-500">{formatDateTime(s.entryTime)}</span>
                 </div>
@@ -100,9 +104,12 @@ export function GuardDashboardPage() {
             <div className="space-y-2 max-h-72 overflow-y-auto">
               {expectedBookings.map((b: any) => (
                 <div key={b._id} className="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-                  <div>
-                    <span className="font-mono font-bold">{b.registrationNumber}</span> ({b.bookingCode})
-                    <span className="block text-slate-500">Slot {b.slotId?.slotNumber} • {b.userId?.fullName}</span>
+                  <div className="flex items-center gap-2.5">
+                    <VehicleThumb vehicleType={b.vehicleType} size="xs" />
+                    <div>
+                      <span className="font-mono font-bold">{b.registrationNumber}</span> ({b.bookingCode})
+                      <span className="block text-slate-500">Slot {b.slotId?.slotNumber} • {b.userId?.fullName}</span>
+                    </div>
                   </div>
                   <Badge variant="info">{formatDateTime(b.startTime)}</Badge>
                 </div>
@@ -172,12 +179,15 @@ export function GuardVehicleEntryPage() {
           </div>
           <div>
             <Label>Vehicle Type</Label>
-            <Select value={form.vehicleType} onChange={(e) => setForm({ ...form, vehicleType: e.target.value })}>
-              <option value="FOUR_WHEELER">Four-Wheeler</option>
-              <option value="TWO_WHEELER">Two-Wheeler</option>
-              <option value="EV">Electric Vehicle</option>
-              <option value="COMMERCIAL">Commercial</option>
-            </Select>
+            <div className="flex items-center gap-2.5">
+              <VehicleThumb vehicleType={form.vehicleType} size="sm" />
+              <Select value={form.vehicleType} onChange={(e) => setForm({ ...form, vehicleType: e.target.value })}>
+                <option value="FOUR_WHEELER">Four-Wheeler</option>
+                <option value="TWO_WHEELER">Two-Wheeler</option>
+                <option value="EV">Electric Vehicle</option>
+                <option value="COMMERCIAL">Commercial</option>
+              </Select>
+            </div>
           </div>
           <div>
             <Label>Assign Available Slot</Label>
@@ -599,10 +609,13 @@ export function GuardVisitorsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {(visitors || []).map((v) => (
           <Card key={v._id} className="p-4 flex justify-between items-center gap-4">
-            <div className="text-sm">
-              <p className="font-bold">{v.visitorName} ({v.registrationNumber})</p>
-              <p className="text-xs text-slate-500">Visiting: {v.visitingFlatOrOffice} • {v.purpose}</p>
-              <Badge variant="info" className="mt-1">{v.approvalStatus}</Badge>
+            <div className="flex items-center gap-3">
+              <VehicleThumb vehicleType={v.vehicleType} size="sm" />
+              <div className="text-sm">
+                <p className="font-bold">{v.visitorName} ({v.registrationNumber})</p>
+                <p className="text-xs text-slate-500">Visiting: {v.visitingFlatOrOffice} • {v.purpose}</p>
+                <Badge variant="info" className="mt-1">{v.approvalStatus}</Badge>
+              </div>
             </div>
             {v.passId?.qrDataUrl && <img src={v.passId.qrDataUrl} alt="Visitor QR" className="w-20 h-20 rounded-lg border" />}
           </Card>
@@ -695,10 +708,13 @@ export function GuardActiveVehiclesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {sessions.map((s) => (
             <Card key={s._id} className="p-4 flex justify-between items-center">
-              <div>
-                <p className="font-mono font-bold text-base">{s.registrationNumber}</p>
-                <p className="text-xs text-slate-500">Ticket: {s.ticketNumber} • Slot: <b>{s.slotId?.slotNumber}</b></p>
-                <p className="text-xs text-slate-400">Entered: {formatDateTime(s.entryTime)}</p>
+              <div className="flex items-center gap-3">
+                <VehicleThumb vehicleType={s.vehicleType} size="md" />
+                <div>
+                  <p className="font-mono font-bold text-base">{s.registrationNumber}</p>
+                  <p className="text-xs text-slate-500">Ticket: {s.ticketNumber} • Slot: <b>{s.slotId?.slotNumber}</b></p>
+                  <p className="text-xs text-slate-400">Entered: {formatDateTime(s.entryTime)}</p>
+                </div>
               </div>
               <Badge variant="success">{s.status}</Badge>
             </Card>
@@ -724,10 +740,13 @@ export function GuardExpectedBookingsPage() {
         <div className="space-y-3">
           {bookings.map((b) => (
             <Card key={b._id} className="p-4 flex justify-between items-center">
-              <div>
-                <p className="font-mono font-bold">{b.bookingCode} • {b.registrationNumber}</p>
-                <p className="text-xs text-slate-500">Slot {b.slotId?.slotNumber} • {b.userId?.fullName} ({b.userId?.mobileNumber})</p>
-                <p className="text-xs text-slate-400">Window: {formatDateTime(b.startTime)} → {formatDateTime(b.endTime)}</p>
+              <div className="flex items-center gap-3">
+                <VehicleThumb vehicleType={b.vehicleType} size="sm" />
+                <div>
+                  <p className="font-mono font-bold">{b.bookingCode} • {b.registrationNumber}</p>
+                  <p className="text-xs text-slate-500">Slot {b.slotId?.slotNumber} • {b.userId?.fullName} ({b.userId?.mobileNumber})</p>
+                  <p className="text-xs text-slate-400">Window: {formatDateTime(b.startTime)} → {formatDateTime(b.endTime)}</p>
+                </div>
               </div>
               <Badge variant="info">{b.status}</Badge>
             </Card>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Car, Zap, Accessibility, Wrench, Ban, X } from "lucide-react";
 import { ParkingSlot, SlotStatus } from "@/types";
 import { Badge, Button, Card } from "./ui/primitives";
+import { VehicleThumb } from "./VehicleThumb";
 import { formatDateTime } from "@/utils/format";
 
 const STATUS_STYLES: Record<SlotStatus, string> = {
@@ -53,63 +54,88 @@ export function SlotMapGrid({
 
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-        {slots.map((slot) => (
-          <button
-            key={slot._id}
-            type="button"
-            onClick={() => handleClick(slot)}
-            className={`relative p-3 rounded-xl border-2 text-left transition-all ${STATUS_STYLES[slot.status]} ${
-              selected?._id === slot._id ? "ring-2 ring-navy-700 dark:ring-white scale-[1.02]" : ""
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-xs">{slot.slotNumber}</span>
-              <div className="flex gap-1">
-                {slot.hasEvCharger && <Zap className="h-3.5 w-3.5" />}
-                {slot.isAccessible && <Accessibility className="h-3.5 w-3.5" />}
-                {slot.status === "MAINTENANCE" && <Wrench className="h-3.5 w-3.5" />}
-                {slot.status === "DISABLED" && <Ban className="h-3.5 w-3.5" />}
+        {slots.map((slot) => {
+          const activeVehicleType =
+            slot.currentSessionId?.vehicleType || slot.currentBookingId?.vehicleType;
+          return (
+            <button
+              key={slot._id}
+              type="button"
+              onClick={() => handleClick(slot)}
+              className={`relative p-3 rounded-xl border-2 text-left transition-all ${STATUS_STYLES[slot.status]} ${
+                selected?._id === slot._id ? "ring-2 ring-navy-700 dark:ring-white scale-[1.02]" : ""
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="font-bold text-xs">{slot.slotNumber}</span>
+                <div className="flex gap-1">
+                  {slot.hasEvCharger && <Zap className="h-3.5 w-3.5" />}
+                  {slot.isAccessible && <Accessibility className="h-3.5 w-3.5" />}
+                  {slot.status === "MAINTENANCE" && <Wrench className="h-3.5 w-3.5" />}
+                  {slot.status === "DISABLED" && <Ban className="h-3.5 w-3.5" />}
+                </div>
               </div>
-            </div>
-            <div className="mt-1.5 text-[10px] opacity-80 truncate">
-              {slot.category.replace(/_/g, " ")}
-            </div>
-            <div className="mt-1 text-[10px] font-semibold">
-              {slot.currentSessionId?.registrationNumber ||
-                slot.currentBookingId?.registrationNumber ||
-                slot.status}
-            </div>
-          </button>
-        ))}
+              <div className="mt-2 flex items-center gap-2">
+                <VehicleThumb
+                  vehicleType={activeVehicleType}
+                  slotCategory={slot.category}
+                  compatibleVehicleTypes={slot.compatibleVehicleTypes}
+                  size="xs"
+                />
+                <div className="min-w-0">
+                  <div className="text-[10px] opacity-80 truncate">
+                    {slot.category.replace(/_/g, " ")}
+                  </div>
+                  <div className="text-[10px] font-semibold truncate">
+                    {slot.currentSessionId?.registrationNumber ||
+                      slot.currentBookingId?.registrationNumber ||
+                      slot.status}
+                  </div>
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Selected Slot Detail Modal / Drawer */}
       {selected && (
         <Card className="p-5 border-2 border-navy-600/30">
           <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Car className="h-5 w-5 text-emerald-600" />
-                <h4 className="text-base font-bold">Slot {selected.slotNumber}</h4>
-                <Badge
-                  variant={
-                    selected.status === "AVAILABLE"
-                      ? "success"
-                      : selected.status === "OCCUPIED"
-                        ? "danger"
-                        : selected.status === "RESERVED"
-                          ? "warning"
-                          : "muted"
-                  }
-                >
-                  {selected.status}
-                </Badge>
+            <div className="flex items-center gap-3">
+              <VehicleThumb
+                vehicleType={
+                  selected.currentSessionId?.vehicleType ||
+                  selected.currentBookingId?.vehicleType
+                }
+                slotCategory={selected.category}
+                compatibleVehicleTypes={selected.compatibleVehicleTypes}
+                size="md"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <Car className="h-5 w-5 text-emerald-600" />
+                  <h4 className="text-base font-bold">Slot {selected.slotNumber}</h4>
+                  <Badge
+                    variant={
+                      selected.status === "AVAILABLE"
+                        ? "success"
+                        : selected.status === "OCCUPIED"
+                          ? "danger"
+                          : selected.status === "RESERVED"
+                            ? "warning"
+                            : "muted"
+                    }
+                  >
+                    {selected.status}
+                  </Badge>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Floor: {selected.floorId?.name || "—"} • Zone: {selected.zoneId?.name || "—"} •
+                  Category: {selected.category.replace(/_/g, " ")} • Distance:{" "}
+                  {selected.distanceFromGateMeters}m
+                </p>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Floor: {selected.floorId?.name || "—"} • Zone: {selected.zoneId?.name || "—"} •
-                Category: {selected.category.replace(/_/g, " ")} • Distance:{" "}
-                {selected.distanceFromGateMeters}m
-              </p>
             </div>
             <button
               type="button"
